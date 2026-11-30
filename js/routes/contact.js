@@ -5,36 +5,23 @@ import { onSubmit, onChange, signal as signalAttr, registerSignal } from '@aegis
 import { clearState, changeHandler as change } from '@aegisjsproject/state';
 import { attr } from '@aegisjsproject/core/stringify.js';
 import { escapeHTML } from '@aegisjsproject/escape/html.js';
-import { SLACK } from '/js/consts.js';
 import { site } from '../consts.js';
 
 const changeHandler = registerCallback('contact:change', change);
 
 const submit = registerCallback('contact:submit', async event => {
 	event.preventDefault();
-	const target = event.target;
+	const { target, submitter = document.createElement('button') } = event;
 	const data = new FormData(target);
 
 	const HTMLNotification = customElements.get('html-notification');
 
 	try {
-		const resp = await fetch('/api/slack', {
+		submitter.disabled = true;
+		const resp = await fetch('/api/contact', {
 			method: 'POST',
 			referrerPolicy: 'origin',
-			headers: {
-				Authorization: `Bearer ${new TextDecoder().decode(SLACK)}`,
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				name: data.get('name'),
-				email: data.get('email'),
-				phone: data.get('telephone'),
-				subject: data.get('subject'),
-				body: data.get('body'),
-				location: {
-					address: undefined,
-				}
-			})
+			body: data,
 		});
 
 		if (resp.ok) {
@@ -78,13 +65,13 @@ const submit = registerCallback('contact:submit', async event => {
 			throw new Error('Message not sent.');
 		}
 	} catch(err) {
-		console.error(err);
-
 		const notification = new HTMLNotification('Error Sending Message', {
 			body: err.message,
 		});
 
 		requestAnimationFrame(() => notification.hidden = false);
+	} finally {
+		submitter.disabled = false;
 	}
 });
 
