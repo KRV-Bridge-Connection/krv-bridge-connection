@@ -387,7 +387,7 @@ export const createPartner = result => {
 			${getAddress(result)}
 		</section>` : ''}
 
-		${Array.isArray(result.contactPoint) && result.contactPoint.length !== 0 ? result.contactPoint.map(contact => `<div id="${slugify(contact.name, contact.contactType)}" class="card resource-contact contact-point" itemprop="contactPoint" itemtype="https://schema.org/ContactPoint" itemscope="">
+		${Array.isArray(result.contactPoint) && result.contactPoint.length !== 0 ? result.contactPoint.filter(({ disabled = false }) => ! disabled).map(contact => `<div id="${slugify(contact.name, contact.contactType)}" class="card resource-contact contact-point" itemprop="contactPoint" itemtype="https://schema.org/ContactPoint" itemscope="">
 			<h3>${typeof contact.name === 'string'
 			? `<span itemprop="name">${contact.name}</span> &mdash; <span itemprop="contactType">${contact.contactType}</span>`
 			: `<span itemprop="contactType">${contact.contactType}</span>`}</h3>
