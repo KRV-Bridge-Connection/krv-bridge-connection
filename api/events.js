@@ -1,4 +1,4 @@
-import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
+import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPNotImplementedError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
 import { verifyJWT } from '@shgysk8zer0/jwk-utils';
 import { CREATED, NO_CONTENT } from '@shgysk8zer0/consts/status.js';
 import { addCollectionItem, deleteCollectionItem, getCollectionItemsWhere, getPublicKey } from './_shared/utils.js';
@@ -20,15 +20,22 @@ const _transform = ({ '@type': type= 'Event', startDate, endDate, ...data }) => 
 const COLLECTION = 'events';
 
 export default createHandler({
-	async get() {
+	async get(_, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const events = await getCollectionItemsWhere(COLLECTION, 'startDate', '>', new Date());
 
 		return Response.json(events.map(_transform), {
 			headers: { 'Content-Type': 'application/ld+json' },
 		});
 	},
+	async post(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 
-	async post(req) {
 		const token = req.cookies.get('org-jwt');
 
 		if (typeof token !== 'string' || token.length === 0) {
@@ -89,7 +96,11 @@ export default createHandler({
 		}
 	},
 
-	async delete(req) {
+	async delete(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const token = req.cookies.get('org-jwt');
 		const { searchParams } = new URL(req.url);
 

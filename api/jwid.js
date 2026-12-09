@@ -1,5 +1,5 @@
 import { verifyJWT, getPrivateKey, createJWT } from '@shgysk8zer0/jwk-utils';
-import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
+import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPNotImplementedError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
 import { createSVGFile } from '@aegisjsproject/qr-encoder';
 import { getPublicKey } from './_shared/utils.js';
 import { captureException, flush } from './_shared/sentry.js';
@@ -57,7 +57,10 @@ async function createJWID(key, {
 const JWT = 'org-jwt';
 
 export default createHandler({
-	async post(req) {
+	async post(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const data = await req.formData();
 		if (! ['givenName', 'familyName', 'gender', 'birthDate'].every(field => data.has(field))) {
 			throw new HTTPBadRequestError('Missing required fields.');

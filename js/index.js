@@ -196,7 +196,7 @@ document.addEventListener('submit', ({ target }) => {
 	logEvent('form_submit', { data: target.id ?? target.name });
 }, { passive: true });
 
-logEvent('load');
+globalThis.addEventListener('afterprint', logEvent('print', { data: location.pathname }), { passive: true });
 
 document.addEventListener(NAV_EVENT, event => {
 	event.waitUntil(async () => {
@@ -218,3 +218,5 @@ document.addEventListener(NAV_EVENT, event => {
 		}
 	});
 });
+
+logEvent('load');
