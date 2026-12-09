@@ -1,5 +1,5 @@
 import { verifyJWT } from '@shgysk8zer0/jwk-utils';
-import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
+import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPNotImplementedError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
 import { addCollectionItem, getCollectionItems, deleteCollectionItem, getPublicKey } from './_shared/utils.js';
 import { captureException, flush } from './_shared/sentry.js';
 
@@ -15,7 +15,11 @@ const hash = async (str, {
 const COLLECTION = 'comments';
 
 export default createHandler({
-	async get(req) {
+	async get(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const { searchParams } = new URL(req.url);
 
 		if (searchParams.has('post')) {
@@ -33,7 +37,11 @@ export default createHandler({
 		}
 	},
 
-	async post(req) {
+	async post(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		// Currently no authorization is required to post a comment
 		const data = await req.formData();
 		const missing = ['name', 'email', 'comment', 'post'].filter(field => ! data.has(field));
@@ -55,7 +63,11 @@ export default createHandler({
 		}
 	},
 
-	async delete(req) {
+	async delete(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const { searchParams } = new URL(req.url);
 
 		if (! searchParams.has('id')) {

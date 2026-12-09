@@ -1,4 +1,4 @@
-import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPUnauthorizedError, HTTPNotFoundError } from '@shgysk8zer0/lambda-http';
+import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPUnauthorizedError, HTTPNotFoundError, HTTPNotImplementedError } from '@shgysk8zer0/lambda-http';
 import { verifyJWT, importJWK } from '@shgysk8zer0/jwk-utils';
 import { readFile } from 'node:fs/promises';
 import { SEE_OTHER, CREATED, NOT_FOUND, OK, NO_CONTENT } from '@shgysk8zer0/consts/status.js';
@@ -60,7 +60,10 @@ async function getVolunteerInfo(data) {
 }
 
 export default createHandler({
-	async get(req, { ip, geo }) {
+	async get(req, { ip, geo, deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const token = req.cookies.get('org-jwt');
 
 		if (typeof token !== 'string' || token.length === 0) {
@@ -115,7 +118,10 @@ export default createHandler({
 			}
 		}
 	},
-	async post(req) {
+	async post(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const data = await req.formData();
 		const missing = ['name', 'phone', 'email', 'agreed'].filter(field => ! data.has(field));
 
@@ -148,7 +154,10 @@ export default createHandler({
 			}
 		}
 	},
-	async delete(req, { ip, geo } = {}) {
+	async delete(req, { ip, geo, deploy } = {}) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const token = req.cookies.get('org-jwt');
 		const params = req.searchParams;
 

@@ -1,4 +1,4 @@
-import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPNotFoundError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
+import { createHandler, HTTPBadRequestError, HTTPForbiddenError, HTTPNotFoundError, HTTPNotImplementedError, HTTPUnauthorizedError } from '@shgysk8zer0/lambda-http';
 import { getSecretKey, encrypt, decrypt, BASE64, TEXT } from '@shgysk8zer0/aes-gcm';
 import { openSecretStoreFile } from '@aegisjsproject/secret-store';
 import { verifyJWT } from '@shgysk8zer0/jwk-utils';
@@ -31,7 +31,10 @@ const nameKey = (name, hmacKey) => Promise.try(async () => {
 });
 
 export default createHandler({
-	async get(req, { ip, geo }) {
+	async get(req, { ip, geo, deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const { searchParams } = new URL(req.url);
 
 		if (! req.cookies.has('org-jwt')) {
@@ -121,7 +124,11 @@ export default createHandler({
 			}
 		}
 	},
-	async post(req) {
+	async post(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const data = await req.formData();
 
 		if (! REQUIRED.every(field => data.has(field))) {
@@ -160,7 +167,11 @@ export default createHandler({
 			return new Response(null, { status: 201 });
 		}
 	},
-	async delete(req, { ip, geo }) {
+	async delete(req, { ip, geo, deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const { searchParams } = new URL(req.url);
 
 		if (! req.cookies.has('org-jwt')) {
@@ -183,6 +194,13 @@ export default createHandler({
 				throw new HTTPForbiddenError('You do not have permission to access this data.', { cause: result });
 			} else {
 				await deleteCollectionItem('kiosk', searchParams.get('id'));
+
+				logger.info('Kiosk referral deleted', {
+					event: 'kiosk.delete',
+					user: result.sub,
+					referral: searchParams.get('id'),
+					ip,
+				});
 
 				return new Response(null, { status: 204 });
 			}

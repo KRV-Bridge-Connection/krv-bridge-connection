@@ -11,7 +11,10 @@ import { REVOKED_TOKENS } from './_shared/config.js';
 import { captureException, flush } from './_shared/sentry.js';
 
 export default createHandler({
-	async post(req) {
+	async post(req, deploy) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const token = getRequestToken(req);
 		const origin = URL.parse(req.headers.get('Origin') ?? req.referrer)?.origin;
 

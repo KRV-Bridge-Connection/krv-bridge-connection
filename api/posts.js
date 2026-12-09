@@ -1,5 +1,5 @@
 import { verifyJWT } from '@shgysk8zer0/jwk-utils';
-import { createHandler, HTTPNotFoundError, HTTPForbiddenError, HTTPBadRequestError, HTTPBadGatewayError } from '@shgysk8zer0/lambda-http';
+import { createHandler, HTTPNotFoundError, HTTPForbiddenError, HTTPBadRequestError, HTTPBadGatewayError, HTTPNotImplementedError } from '@shgysk8zer0/lambda-http';
 import { getCollectionItem, deleteCollectionItem, getPublicKey, getCollectionItems, getFirestore, sluggify, uploadImage } from './_shared/utils.js';
 import { captureException, flush } from './_shared/sentry.js';
 
@@ -29,7 +29,10 @@ function _convertPost(data) {
 }
 
 export default createHandler({
-	async get(req) {
+	async get(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		const url = new URL(req.url);
 		const params = url.searchParams;
 
@@ -89,7 +92,10 @@ export default createHandler({
 		}
 	},
 
-	async post(req) {
+	async post(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
 		if (req.cookies.has(JWT)) {
 			const result = await verifyJWT(req.cookies.get(JWT), await getPublicKey(), {
 				entitlements: ['post:create'],
@@ -149,7 +155,11 @@ export default createHandler({
 		}
 	},
 
-	async delete(req) {
+	async delete(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const url = new URL(req.url);
 		const params = url.searchParams;
 		const postId = params.get('id');

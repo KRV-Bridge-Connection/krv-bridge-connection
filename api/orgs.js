@@ -5,6 +5,7 @@ import { checkGeohash } from '@shgysk8zer0/geoutils/hash.js';
 import {
 	createHandler, HTTPBadRequestError, HTTPForbiddenError,
 	HTTPUnauthorizedError, HTTPInternalServerError,
+	HTTPNotImplementedError,
 } from '@shgysk8zer0/lambda-http';
 import { getFirestore } from './_shared/utils.js';
 import { captureException, flush } from './_shared/sentry.js';
@@ -42,7 +43,11 @@ async function getItemsBy(collection, field, value, { limit = 10 } = {}) {
 }
 
 export default createHandler({
-	async get(req) {
+	async get(req, { deploy }) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const params = req.searchParams;
 
 		if (params.has('id')) {
@@ -62,7 +67,11 @@ export default createHandler({
 			return Response.json(orgs);
 		}
 	},
-	async delete(req, { ip, geo } = {}) {
+	async delete(req, { ip, geo, deploy } = {}) {
+		if (deploy.context !== 'dev') {
+			throw new HTTPNotImplementedError('This endpoint is currently not available.');
+		}
+
 		const params = req.searchParams;
 
 		if (! req.cookies.has('org-jwt')) {
