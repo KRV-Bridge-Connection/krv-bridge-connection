@@ -30,6 +30,7 @@ export const ORG_CATEGORIES = [
 	'Veterans Services',
 	'Senior Services',
 	'Disabled Services',
+	// 'Disability Services',
 	'Legal Assistance',
 	'Family & Pregnancy Resources',
 	'Transportation',
@@ -50,6 +51,9 @@ export const ORG_CATEGORIES = [
 	'Elected Officials',
 	'Public Safety',
 	'Home Improvement & Safety',
+	'Life Skills',
+	'Independent Living',
+	'Developmental Disabilities',
 ].sort();
 
 const REDIRECTS = new Map([
@@ -144,6 +148,9 @@ const REDIRECTS = new Map([
 	['weed abatement', 'Home Improvement & Safety'],
 	['hvac', 'Home Improvement & Safety'],
 	['mold', 'Home Improvement & Safety'],
+	['disability services', 'disabled services'],
+	// @todo swap these
+	// ['disabled services', 'disability services'],
 ]);
 
 // Taken from `/api/partners`
