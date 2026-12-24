@@ -9,7 +9,7 @@
 /admin/* /dynamic.html 200
 /partners/* /dynamic.html 200
 /resources/* /dynamic.html 200
-/posts/* /dynamic.html 200
+# /posts/* /dynamic.html 200
 /oasis /pantry/oasis
 /contact/* /dynamic.html 200!
 /pantry /pantry/ 301

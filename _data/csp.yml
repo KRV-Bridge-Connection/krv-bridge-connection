@@ -15,6 +15,7 @@ default:
     - https://donorbox.org/widget.js
     - https://cdn.kernvalley.us/js/pwa-reset.js
     - https://unpkg.com/rxing-wasm@0.5.4/rxing_wasm_bg.js
+    - https://www.googletagmanager.com/gtag/js
     - "'wasm-unsafe-eval'"
     # - https://www.google-analytics.com
     # - https://www.googletagmanager.com
@@ -58,6 +59,12 @@ default:
     - https://firestore.googleapis.com/
     - https://identitytoolkit.googleapis.com/v1/
     - https://firebasestorage.googleapis.com/
+    - https://firebase.googleapis.com/v1alpha/projects/
+    - https://firebaseinstallations.googleapis.com/v1/projects/
+    - https://*.google-analytics.com/g/collect
+    - https://*.analytics.google.com/g/collect
+    - https://analytics.google.com/g/collect
+    - https://www.googletagmanager.com/gtag/
     - https://securetoken.googleapis.com/v1/
     - https://api.openweathermap.org/data/2.5/
     - https://events.kernvalley.us/events.json

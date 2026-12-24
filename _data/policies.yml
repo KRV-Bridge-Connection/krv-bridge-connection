@@ -11,3 +11,4 @@ trusted:
   - aegis-escape#html
   - hermes#script-url
   - lit-html
+  - firebase-js-sdk-policy
