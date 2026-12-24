@@ -73,7 +73,7 @@
     "@aegisjsproject/qr-encoder": "^1.0.1",
     "@aegisjsproject/secret-store": "^1.1.1",
     "@aegisjsproject/url": "^1.1.0",
-    "@sentry/node": "^11.27.0",
+    "@sentry/node": "^11.28.0",
     "@shgysk8zer0/11ty-netlify": "^1.2.0",
     "@shgysk8zer0/aes-gcm": "^1.1.0",
     "@shgysk8zer0/consts": "^1.0.8",
@@ -84,7 +84,7 @@
     "@shgysk8zer0/polyfills": "^0.8.7",
     "@shgysk8zer0/slack": "^0.0.7",
     "@shgysk8zer0/suid": "^1.0.1",
-    "firebase-admin": "^14.6.0",
+    "firebase-admin": "^14.7.0",
     "qr": "^0.7.2"
   },
   "devDependencies": {
