@@ -156,6 +156,13 @@ export async function init({ config, signal, policyName = 'ga#script-url' } = {}
 		initialized = true;
 		const app = initializeApp(config);
 		const policy = await createGAPolicy(policyName);
+		const host = location.hostname;
+		const isPreview =
+			host.endsWith('.netlify.app') || host.endsWith('.netlify.live');
+
+		gtag('config', config.measurementId, {
+			cookie_domain: isPreview ? host : 'auto',
+		});
 
 		await createGAScript({ id: config.measurementId, policy, signal }).then(() => {
 			const analytics = initializeAnalytics(app, {
