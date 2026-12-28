@@ -8,6 +8,7 @@ import { initializeApp, cert, getApps, getApp } from 'firebase-admin/app';
 import { initializeFirestore } from 'firebase-admin/firestore';
 import { Liquid } from 'liquidjs';
 import { config } from 'dotenv';
+import { writeFile } from 'node:fs/promises';
 
 const importmap = { imports, scopes };
 // const importmap = JSON.parse(JSON.stringify(new Importmap({ imports, scopes })));
@@ -113,6 +114,16 @@ export default async function(eleventyConfig) {
 		PROJECT_ID: process.env.FIREBASE_PROJECT_ID,
 		STORAGE_BUCKET: process.env.FIREBASE_STORAGE_BUCKET,
 	});
+
+	await writeFile('js/firebase.json', JSON.stringify({
+		apiKey: globalThis.process.env.FIREBASE_API_KEY,
+		appId: globalThis.process.env.FIREBASE_APP_ID,
+		authDomain: globalThis.process.env.FIREBASE_AUTH_DOMAIN,
+		measurementId: globalThis.process.env.FIREBASE_MEASUREMENT_ID,
+		messagingSenderId: globalThis.process.env.FIREBASE_MESSAGE_SENDER_ID,
+		projectId: globalThis.process.env.FIREBASE_PROJECT_ID,
+		storageBucket: globalThis.process.env.FIREBASE_STORAGE_BUCKET,
+	}));
 
 	return {
 		dir: {

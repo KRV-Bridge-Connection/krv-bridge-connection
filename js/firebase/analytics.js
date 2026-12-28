@@ -1,7 +1,6 @@
 import { initializeAnalytics, logEvent as le } from 'firebase/analytics';
 // import { initializeAnalytics } from 'firebase/analytics';
 import { initializeApp } from 'firebase/app';
-import config from '/firebase.json' with { type: 'json' };
 // const le = (_, type, data) =>  console.log({ type, data });
 
 const GOOGLE_TAG_MANAGER = 'https://www.googletagmanager.com/gtag/js';
@@ -152,14 +151,14 @@ export function createGAScript({
 	return ready;
 }
 
-export async function init({ id = config.measurementId, signal, policyName = 'ga#script-url' } = {}) {
+export async function init({ config, signal, policyName = 'ga#script-url' } = {}) {
 	if (signal instanceof AbortSignal && signal.aborted) {
 		throw signal.reason;
 	} else if (! initialized) {
 		const app = initializeApp(config);
 		const policy = await createGAPolicy(policyName);
 
-		createGAScript({ id, policy, signal }).then(() => {
+		createGAScript({ id: config.measurementId, policy, signal }).then(() => {
 			const analytics = initializeAnalytics(app, {
 				config: {
 					send_page_view: false,

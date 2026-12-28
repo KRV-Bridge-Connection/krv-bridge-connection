@@ -3,6 +3,7 @@ import { observeEvents } from '@aegisjsproject/callback-registry/events.js';
 import { registerRootCommand, initRootCommands } from '@aegisjsproject/commands';
 import { createPolicy } from '@shgysk8zer0/kazoo/trust.js';
 import { logEvent, EVENTS, init as initAnalytics } from './firebase/analytics.js';
+import config from './firebase.json' with { type: 'json' };
 import '@shgysk8zer0/components/weather/current.js';
 import '@kernvalley/components/events.js';
 import '@shgysk8zer0/components/github/user.js';
@@ -25,10 +26,8 @@ document.documentElement.classList.add('js');
 document.documentElement.classList.remove('no-js');
 
 Promise.all([
-	fetch('/firebase.json', { referrerPolicy: 'origin', headers: { Accept: 'application/json' } })
-		.then(resp => resp.json()),
 	import('@aegisjsproject/firebase-account-routes/auth.js'),
-]).then(([config, { initializeFirebaseApp, logout }]) => {
+]).then(([{ initializeFirebaseApp, logout }]) => {
 	initializeFirebaseApp(config);
 
 	registerRootCommand('--logout', async ({ source }) => {
@@ -220,5 +219,5 @@ document.addEventListener(NAV_EVENT, event => {
 	});
 });
 
-initAnalytics();
+initAnalytics({ config });
 logEvent(EVENTS.PAGE_VIEW);
