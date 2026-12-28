@@ -2,6 +2,7 @@ import { EVENT_TYPES, NAV_EVENT, init as initRouter } from '@aegisjsproject/rout
 import { observeEvents } from '@aegisjsproject/callback-registry/events.js';
 import { registerRootCommand, initRootCommands } from '@aegisjsproject/commands';
 import { createPolicy } from '@shgysk8zer0/kazoo/trust.js';
+import { initializeFirebaseApp, logout } from '@aegisjsproject/firebase-account-routes/auth.js';
 import { logEvent, EVENTS, init as initAnalytics } from './firebase/analytics.js';
 import config from './firebase.json' with { type: 'json' };
 import '@shgysk8zer0/components/weather/current.js';
@@ -25,25 +26,21 @@ initRootCommands();
 document.documentElement.classList.add('js');
 document.documentElement.classList.remove('no-js');
 
-Promise.all([
-	import('@aegisjsproject/firebase-account-routes/auth.js'),
-]).then(([{ initializeFirebaseApp, logout }]) => {
-	initializeFirebaseApp(config);
+initializeFirebaseApp(config);
 
-	registerRootCommand('--logout', async ({ source }) => {
-		if (source instanceof HTMLButtonElement) {
-			source.disabled = true;
+registerRootCommand('--logout', async ({ source }) => {
+	if (source instanceof HTMLButtonElement) {
+		source.disabled = true;
+	}
+
+	fetch('/api/logout').then(resp => {
+		if (resp.ok) {
+			localStorage.setItem('token:expires', 0);
 		}
-
-		fetch('/api/logout').then(resp => {
-			if (resp.ok) {
-				localStorage.setItem('token:expires', 0);
-			}
-		});
-
-		logout();
 	});
-}).catch(reportError);
+
+	logout();
+});
 
 const policy = createPolicy('sw#script-url', {
 	createScriptURL(input) {
