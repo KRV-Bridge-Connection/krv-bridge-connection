@@ -1,7 +1,5 @@
 import { initializeAnalytics, logEvent as le } from 'firebase/analytics';
-// import { initializeAnalytics } from 'firebase/analytics';
 import { initializeApp } from 'firebase/app';
-// const le = (_, type, data) =>  console.log({ type, data });
 
 const GOOGLE_TAG_MANAGER = 'https://www.googletagmanager.com/gtag/js';
 const UNSUPPORTED_SYMBOL = Symbol('TrustedTypes:Unsupported');
@@ -155,10 +153,11 @@ export async function init({ config, signal, policyName = 'ga#script-url' } = {}
 	if (signal instanceof AbortSignal && signal.aborted) {
 		throw signal.reason;
 	} else if (! initialized) {
+		initialized = true;
 		const app = initializeApp(config);
 		const policy = await createGAPolicy(policyName);
 
-		createGAScript({ id: config.measurementId, policy, signal }).then(() => {
+		await createGAScript({ id: config.measurementId, policy, signal }).then(() => {
 			const analytics = initializeAnalytics(app, {
 				config: {
 					send_page_view: false,
@@ -169,12 +168,10 @@ export async function init({ config, signal, policyName = 'ga#script-url' } = {}
 			});
 
 			analyticsResolve(analytics);
-			initialized = true;
 		}).catch(err => {
 			analyticsReject(err);
 			reportError(err);
 		});
-
 	}
 }
 
@@ -203,4 +200,4 @@ export async function logEvent(type, { data } = {}) {
 	});
 }
 
-export const pageView = (data) => logEvent(EVENTS.PAGE_VIEW, data);
+export const pageView = (data) => logEvent(EVENTS.PAGE_VIEW, { data });
