@@ -23,7 +23,6 @@
     "test": "npm run lint",
     "start": "npm run netlify",
     "preinstall": "npm run git:submodules",
-    "postinstall": "npm run build",
     "preversion": "npm test",
     "create:lock": "npm i --package-lock-only",
     "git:fetch": "git fetch --prune --tags",
