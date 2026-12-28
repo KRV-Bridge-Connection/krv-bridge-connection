@@ -1,6 +1,8 @@
 import { initializeAnalytics, logEvent as le } from 'firebase/analytics';
+// import { initializeAnalytics } from 'firebase/analytics';
 import { initializeApp } from 'firebase/app';
 import config from '/firebase.json' with { type: 'json' };
+// const le = (_, type, data) =>  console.log({ type, data });
 
 const GOOGLE_TAG_MANAGER = 'https://www.googletagmanager.com/gtag/js';
 const UNSUPPORTED_SYMBOL = Symbol('TrustedTypes:Unsupported');
@@ -13,6 +15,10 @@ export const EVENTS = Object.freeze({
 	PRINT: 'page_print',
 	CALL: 'contact_phone',
 	EMAIL: 'contact_email',
+	SUBMIT: 'form_submit',
+	SEARCH: 'view_search_results',
+	EXTERNAL_LINK: 'outbound',
+	CLICK: 'click',
 });
 
 /**
@@ -146,12 +152,12 @@ export function createGAScript({
 	return ready;
 }
 
-export async function init({ id = config.id, signal, policyName = 'ga#script-url' }) {
+export async function init({ id = config.measurementId, signal, policyName = 'ga#script-url' } = {}) {
 	if (signal instanceof AbortSignal && signal.aborted) {
 		throw signal.reason;
 	} else if (! initialized) {
 		const app = initializeApp(config);
-		const policy = createGAPolicy(policyName);
+		const policy = await createGAPolicy(policyName);
 
 		createGAScript({ id, policy, signal }).then(() => {
 			const analytics = initializeAnalytics(app, {
@@ -176,9 +182,10 @@ export async function init({ id = config.id, signal, policyName = 'ga#script-url
 /**
  *
  * @param {AnalyticsEvent} type
- * @param {string} [data]
+ * @param {object} [params]
+ * @param {string} [params.data]
  */
-export async function logEvent(type, data) {
+export async function logEvent(type, { data } = {}) {
 	const params = new URLSearchParams(location.search);
 	const analytics = await analyticsPromise;
 
