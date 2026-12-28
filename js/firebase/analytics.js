@@ -149,7 +149,15 @@ export function createGAScript({
 	return ready;
 }
 
-export async function init({ config, signal, policyName = 'ga#script-url' } = {}) {
+export async function init(config, {
+	dataLayer = 'dataLayer',
+	async = true,
+	crossOrigin = 'anonymous',
+	referrerPolicy = 'no-referrer',
+	fetchPriority = 'low',
+	policyName = 'ga#script-url',
+	signal,
+} = {}) {
 	if (signal instanceof AbortSignal && signal.aborted) {
 		throw signal.reason;
 	} else if (! initialized) {
@@ -164,7 +172,7 @@ export async function init({ config, signal, policyName = 'ga#script-url' } = {}
 			cookie_domain: isPreview ? host : 'auto',
 		});
 
-		await createGAScript({ id: config.measurementId, policy, signal }).then(() => {
+		await createGAScript({ id: config.measurementId, policy, dataLayer, async, crossOrigin, referrerPolicy, fetchPriority, signal }).then(() => {
 			const analytics = initializeAnalytics(app, {
 				config: {
 					send_page_view: false,

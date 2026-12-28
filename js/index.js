@@ -216,5 +216,5 @@ document.addEventListener(NAV_EVENT, event => {
 	});
 });
 
-initAnalytics({ config });
+initAnalytics(config, { fetchPriority: 'high' });
 logEvent(EVENTS.PAGE_VIEW);
