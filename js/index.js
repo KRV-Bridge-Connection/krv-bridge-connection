@@ -2,6 +2,9 @@ import { EVENT_TYPES, NAV_EVENT, init as initRouter } from '@aegisjsproject/rout
 import { observeEvents } from '@aegisjsproject/callback-registry/events.js';
 import { registerRootCommand, initRootCommands } from '@aegisjsproject/commands';
 import { createPolicy } from '@shgysk8zer0/kazoo/trust.js';
+import { initializeFirebaseApp, logout } from '@aegisjsproject/firebase-account-routes/auth.js';
+import { logEvent, EVENTS, init as initAnalytics } from './firebase/analytics.js';
+import config from './firebase.json' with { type: 'json' };
 import '@shgysk8zer0/components/weather/current.js';
 import '@kernvalley/components/events.js';
 import '@shgysk8zer0/components/github/user.js';
@@ -23,27 +26,21 @@ initRootCommands();
 document.documentElement.classList.add('js');
 document.documentElement.classList.remove('no-js');
 
-Promise.all([
-	fetch('/firebase.json', { referrerPolicy: 'origin', headers: { Accept: 'application/json' } })
-		.then(resp => resp.json()),
-	import('@aegisjsproject/firebase-account-routes/auth.js'),
-]).then(([config, { initializeFirebaseApp, logout }]) => {
-	initializeFirebaseApp(config);
+initializeFirebaseApp(config);
 
-	registerRootCommand('--logout', async ({ source }) => {
-		if (source instanceof HTMLButtonElement) {
-			source.disabled = true;
+registerRootCommand('--logout', async ({ source }) => {
+	if (source instanceof HTMLButtonElement) {
+		source.disabled = true;
+	}
+
+	fetch('/api/logout').then(resp => {
+		if (resp.ok) {
+			localStorage.setItem('token:expires', 0);
 		}
-
-		fetch('/api/logout').then(resp => {
-			if (resp.ok) {
-				localStorage.setItem('token:expires', 0);
-			}
-		});
-
-		logout();
 	});
-}).catch(reportError);
+
+	logout();
+});
 
 const policy = createPolicy('sw#script-url', {
 	createScriptURL(input) {
@@ -118,59 +115,59 @@ if (typeof navigator.serviceWorker?.register === 'function') {
 	});
 }
 
-function logEvent(type = 'load', {
-	timestamp = Date.now(),
-	data,
-} = {}) {
-	const body = new FormData();
-	const url = new URL(location.href);
+// function logEventx(type = 'load', {
+// 	timestamp = Date.now(),
+// 	data,
+// } = {}) {
+// 	const body = new FormData();
+// 	const url = new URL(location.href);
 
-	body.set('type', type);
-	body.set('id', crypto.randomUUID());
-	body.set('timestamp', timestamp);
+// 	body.set('type', type);
+// 	body.set('id', crypto.randomUUID());
+// 	body.set('timestamp', timestamp);
 
-	// Detects WebView on iOS
-	if (typeof globalThis.webkit?.messageHandlers === 'object') {
-		body.set('displayMode', 'webview');
-	} else {
-		body.set(
-			'displayMode',
-			['browser', 'standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay']
-				.find(mode => matchMedia(`(display-mode: ${mode})`).matches) ?? 'browser'
-		);
-	}
+// 	// Detects WebView on iOS
+// 	if (typeof globalThis.webkit?.messageHandlers === 'object') {
+// 		body.set('displayMode', 'webview');
+// 	} else {
+// 		body.set(
+// 			'displayMode',
+// 			['browser', 'standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay']
+// 				.find(mode => matchMedia(`(display-mode: ${mode})`).matches) ?? 'browser'
+// 		);
+// 	}
 
 
-	// Facebook is odd...
-	if (URL.canParse(document.referrer)) {
-		body.set('referrer', document.referrer);
-	} else if (url.searchParams.has('fbclid')) {
-		body.set('referrer', 'https://facebook.com/');
-	}
+// 	// Facebook is odd...
+// 	if (URL.canParse(document.referrer)) {
+// 		body.set('referrer', document.referrer);
+// 	} else if (url.searchParams.has('fbclid')) {
+// 		body.set('referrer', 'https://facebook.com/');
+// 	}
 
-	if (typeof data === 'string' && data.length !== 0) {
-		body.set('data', data);
-	}
+// 	if (typeof data === 'string' && data.length !== 0) {
+// 		body.set('data', data);
+// 	}
 
-	const result = navigator.sendBeacon('/api/analytics', body);
-	// Wait for send to preserve UTM params
-	setTimeout(() => {
-		if (url.searchParams.has('utm_source') || url.searchParams.has('utm_medium')) {
-			url.searchParams.delete('utm_source');
-			url.searchParams.delete('utm_medium');
-			url.searchParams.delete('utm_campaign');
-			url.searchParams.delete('utm_term');
-			url.searchParams.delete('utm_content');
-			url.searchParams.delete('fbclid');
-			history.replaceState(history.state, '', url.href);
-		} else if (url.searchParams.has('fbclid')) {
-			url.searchParams.delete('fbclid');
-			history.replaceState(history.state, '', url.href);
-		}
-	}, 300);
+// 	const result = navigator.sendBeacon('/api/analytics', body);
+// 	// Wait for send to preserve UTM params
+// 	setTimeout(() => {
+// 		if (url.searchParams.has('utm_source') || url.searchParams.has('utm_medium')) {
+// 			url.searchParams.delete('utm_source');
+// 			url.searchParams.delete('utm_medium');
+// 			url.searchParams.delete('utm_campaign');
+// 			url.searchParams.delete('utm_term');
+// 			url.searchParams.delete('utm_content');
+// 			url.searchParams.delete('fbclid');
+// 			history.replaceState(history.state, '', url.href);
+// 		} else if (url.searchParams.has('fbclid')) {
+// 			url.searchParams.delete('fbclid');
+// 			history.replaceState(history.state, '', url.href);
+// 		}
+// 	}, 300);
 
-	return result;
-};
+// 	return result;
+// };
 
 document.addEventListener('click', event => {
 	const link = event.target.closest('a[href]');
@@ -178,32 +175,32 @@ document.addEventListener('click', event => {
 	if (link instanceof HTMLAnchorElement && link.origin !== location.origin) {
 		switch(link.protocol) {
 			case 'https:':
-				logEvent('external_link', { data: link.origin });
+				logEvent(EVENTS.CLICK, { data: link.origin });
 				break;
 
 			case 'tel:':
-				logEvent('call', { data: link.pathname });
+				logEvent(EVENTS.CALL, { data: link.pathname });
 				break;
 
 			case 'mailto:':
-				logEvent('email', { data: link.pathname });
+				logEvent(EVENTS.EMAIL, { data: link.pathname });
 				break;
 		}
 	}
 }, { passive: true });
 
 document.addEventListener('submit', ({ target }) => {
-	logEvent('form_submit', { data: target.id ?? target.name });
+	logEvent(EVENTS.SUBMIT, { data: target.id ?? target.name });
 }, { passive: true });
 
-globalThis.addEventListener('afterprint', () => logEvent('print', { data: location.pathname }), { passive: true });
+globalThis.addEventListener('afterprint', () => logEvent(EVENTS.PRINT, { data: location.pathname }), { passive: true });
 
 document.addEventListener(NAV_EVENT, event => {
 	event.waitUntil(async () => {
 		if (event.reason === EVENT_TYPES.load) {
 			const oldLink = document.querySelector('#nav a.active');
 			const newLink = [...document.querySelectorAll('#nav a:not(.active)')].find(a => a.href === location.href);
-			logEvent('navigate', { data: location.pathname });
+			logEvent(EVENTS.PAGE_VIEW, { data: location.pathname });
 
 			if (oldLink instanceof HTMLElement) {
 				oldLink.inert = false;
@@ -219,4 +216,5 @@ document.addEventListener(NAV_EVENT, event => {
 	});
 });
 
-logEvent('load');
+initAnalytics(config, { fetchPriority: 'high' });
+logEvent(EVENTS.PAGE_VIEW);

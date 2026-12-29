@@ -62,6 +62,7 @@ default:
     - https://firebase.googleapis.com/v1alpha/projects/
     - https://firebaseinstallations.googleapis.com/v1/projects/
     - https://*.google-analytics.com/g/collect
+    - https://www.google.com/g/collect
     - https://*.analytics.google.com/g/collect
     - https://analytics.google.com/g/collect
     - https://www.googletagmanager.com/gtag/

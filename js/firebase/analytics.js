@@ -1,6 +1,5 @@
 import { initializeAnalytics, logEvent as le } from 'firebase/analytics';
 import { initializeApp } from 'firebase/app';
-import config from '/firebase.json' with { type: 'json' };
 
 const GOOGLE_TAG_MANAGER = 'https://www.googletagmanager.com/gtag/js';
 const UNSUPPORTED_SYMBOL = Symbol('TrustedTypes:Unsupported');
@@ -13,6 +12,10 @@ export const EVENTS = Object.freeze({
 	PRINT: 'page_print',
 	CALL: 'contact_phone',
 	EMAIL: 'contact_email',
+	SUBMIT: 'form_submit',
+	SEARCH: 'view_search_results',
+	EXTERNAL_LINK: 'outbound',
+	CLICK: 'click',
 });
 
 /**
@@ -146,14 +149,30 @@ export function createGAScript({
 	return ready;
 }
 
-export async function init({ id = config.id, signal, policyName = 'ga#script-url' }) {
+export async function init(config, {
+	dataLayer = 'dataLayer',
+	async = true,
+	crossOrigin = 'anonymous',
+	referrerPolicy = 'no-referrer',
+	fetchPriority = 'low',
+	policyName = 'ga#script-url',
+	signal,
+} = {}) {
 	if (signal instanceof AbortSignal && signal.aborted) {
 		throw signal.reason;
 	} else if (! initialized) {
+		initialized = true;
 		const app = initializeApp(config);
-		const policy = createGAPolicy(policyName);
+		const policy = await createGAPolicy(policyName);
+		const host = location.hostname;
+		const isPreview =
+			host.endsWith('.netlify.app') || host.endsWith('.netlify.live');
 
-		createGAScript({ id, policy, signal }).then(() => {
+		gtag('config', config.measurementId, {
+			cookie_domain: isPreview ? host : 'auto',
+		});
+
+		await createGAScript({ id: config.measurementId, policy, dataLayer, async, crossOrigin, referrerPolicy, fetchPriority, signal }).then(() => {
 			const analytics = initializeAnalytics(app, {
 				config: {
 					send_page_view: false,
@@ -164,21 +183,20 @@ export async function init({ id = config.id, signal, policyName = 'ga#script-url
 			});
 
 			analyticsResolve(analytics);
-			initialized = true;
 		}).catch(err => {
 			analyticsReject(err);
 			reportError(err);
 		});
-
 	}
 }
 
 /**
  *
  * @param {AnalyticsEvent} type
- * @param {string} [data]
+ * @param {object} [params]
+ * @param {string} [params.data]
  */
-export async function logEvent(type, data) {
+export async function logEvent(type, { data } = {}) {
 	const params = new URLSearchParams(location.search);
 	const analytics = await analyticsPromise;
 
@@ -197,4 +215,4 @@ export async function logEvent(type, data) {
 	});
 }
 
-export const pageView = (data) => logEvent(EVENTS.PAGE_VIEW, data);
+export const pageView = (data) => logEvent(EVENTS.PAGE_VIEW, { data });

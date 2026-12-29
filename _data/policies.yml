@@ -1,6 +1,6 @@
 trusted:
   # - default
-  # - ga#script-url
+  - ga#script-url
   # - goog#html
   - goog-cal#script-url
   - youtube#script-url

@@ -1,6 +1,6 @@
 {
   "name": "krv-bridge-connection",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "The KRV Bridge Connection is a 501(c)(3) nonprofit organization dedicated to strengthening the Kern River Valley community. Our mission is to bridge individuals and families to services that address food insecurity, homelessness, and the needs of low-income households.",
   "private": true,
   "type": "module",
@@ -37,7 +37,7 @@
     "build:site": "npx @11ty/eleventy",
     "build:site:dev": "npx @11ty/eleventy --serve",
     "build:css": "postcss ${npm_package_config_dir_css}index.css -o ${npm_package_config_dir_css}index.min.css",
-    "build:js": "rollup --config rollup.config.js",
+    "build:js": "netlify dev:exec -- rollup --config rollup.config.js",
     "build:icons": "svg-use-symbols -c ${npm_package_config_icons} -o 'img/icons.svg'",
     "serve:production": "npx @11ty/eleventy --serve",
     "serve:dev": "npx @11ty/eleventy --serve",
